@@ -13,32 +13,50 @@ limitations are documented in [ROUTINE-BACKUPS.md](ROUTINE-BACKUPS.md).
 PHP and MySQL API for the separate React client. Account creation and password
 resets are administrator CLI actions. There is no public registration endpoint.
 
-## App release label
+## Client build version and local upload package
 
-`../client/src/app-version.json` is the single canonical app release source.
-It starts at string `0.1`; subsequent release labels are `0.15`,
-`0.20`, `0.25`, increasing by exactly 0.05 with trailing zeroes retained. These
-are release labels, separate from package semantic versions. Public read-only
-`GET /version` returns only `{ "version": "0.1" }` with no-store headers, before
-session/database creation; existing maintenance protection still applies. In
-production it reads generated `api/release.json`; only `APP_ENV=local` reads the
-sibling client source. Missing/invalid production metadata fails closed with a
-generic server error instead of guessing a version.
+`../client/src/app-version.json` is the canonical successful **client build**
+version, separate from package semantic versions. Every successful client
+production build automatically advances it by exactly `+0.05`, for example
+`0.15` → `0.20` → `0.25`, including rebuilds and client builds inside full-stack
+packaging. Nested commands increment only once. Failed builds do not record a new
+successful-build value. Do not manually pre-bump; the old `release:version`
+command is retired. API-only packaging does not build the client, advance its
+version or require a client metadata bump.
 
-Before committing/packaging each authorized production release, set its target
-once from the sibling client: `npm run release:version -- 0.15`. The command accepts
-the same target again without writing or exactly the next label. Builds never
-increment. Even an API-only release requires an approved metadata commit in the
-client repository; no client build/upload is needed for it. A client-only release
-requires no API metadata commit/upload. Keep both approved checkout revisions
-together for packaging. API/full packaging copies the client source JSON into
-generated `api/release.json` without changing this repository; upload it after
-dependencies and before `api/index.php`.
-The first feature release must install both API endpoint and client footer at `0.1`.
-Later API-only uploads advance an installed footer on its next bounded version
-read; client-only builds use their bundled label if the live API label is older.
-This describes a latest known global release, not FileZilla completion or byte-level
-client/API parity. See the client README release procedure. No database migration.
+The footer displays only the version bundled into the loaded client. It does not
+fetch an API version, so API-only uploads cannot change it. The public read-only
+`GET /version` endpoint remains compatibility metadata: it reads generated
+`api/release.json` in production and sibling client metadata only for
+`APP_ENV=local`, with no-store headers before session/database creation and with
+maintenance protection retained. Missing/invalid production metadata fails
+closed with a generic server error. This endpoint does not control the footer.
+
+Run the required packaging command **from the sibling client repository**:
+
+| Command | Local package contents |
+| --- | --- |
+| `npm run build:deploy:client` | Client output only |
+| `npm run build:deploy:api` | API runtime under `api/` only |
+| `npm run build:deploy` | Client output and API runtime |
+
+Every mode uses the single destination
+`C:\xampp\htdocs\WebSitesDesigns\live\theallinfamily` and replaces its previous
+local contents only after staging validation. There are no sibling client/API
+package folders or retained package backup copies. API/full packaging generates
+`api/release.json` compatibility metadata from canonical client metadata. These
+commands prepare local files; upload and production migrations require their own
+authorisation.
+
+For an authorised complete client upload, copy the whole package `assets/`
+folder to `/public_html/assets/`, then upload root `index.html` last. For an
+API-only upload, copy only approved runtime contents from the package's `api/`
+directory into `/public_html/api/`, with source dependencies before `index.php`.
+Preserve production `.htaccess`, `/api/.env`, family data, photos, sessions and
+logs; routing changes require separate approval. Never mirror or delete remote
+files. The live footer changes only when the matching client output is uploaded
+and loaded; it does not prove API parity or transfer completion. See the
+[client release procedure](../client/README.md#prepare-the-windows-upload-folder).
 
 ## Focus Timer — released 25 October 2026
 
@@ -871,8 +889,9 @@ runtime app user. Prefer additive migrations compatible with the previous runtim
 9. **Upload matching runtime files under maintenance.** Run `npm run build:deploy`
    from the client. In FileZilla, verify local
    `C:\xampp\htdocs\WebSitesDesigns\live\theallinfamily\` and remote `/public_html`.
-   Upload the package contents (`assets`, `api`, `.htaccess`, `index.html`) without
-   remote mirroring/deletion. Preserve the remote `api/.env`, private photos,
+   Upload the approved API runtime dependencies before API `index.php`, then the
+   whole client `assets/` folder and root `index.html` last, without remote
+   mirroring/deletion. Preserve production `.htaccess`, remote `api/.env`, private photos,
    sessions, release storage and unrelated sub-sites. Do not upload SQL, backups,
    CLI tools, `.git`, tests or development credentials. Check the queue is empty,
    failed transfers are zero, and uploaded bytes match the built package.

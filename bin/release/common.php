@@ -34,8 +34,10 @@ function releaseReal(string $path): string
     $real = realpath($path);
     releaseAssert($real !== false, 'Required path does not exist: ' . $path);
     // Reject links in every existing ancestor, not just the final entry.
-    for ($cursor = $path; dirname($cursor) !== $cursor; $cursor = dirname($cursor)) {
+    $cursor = $path;
+    while (dirname($cursor) !== $cursor) {
         releaseAssert(!is_link($cursor), 'Symbolic links are not allowed in release paths.');
+        $cursor = dirname($cursor);
     }
     return $real;
 }

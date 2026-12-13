@@ -50,7 +50,8 @@ function nonogramSnapshot(PDO $db,array $user): array
 function nonogramComplete(string $cells,string $id): bool
 {
     $answer=implode('',nonogramBank()[$id]['rows']);
-    for($i=0;$i<strlen($answer);$i++) if(($cells[$i]==='1')!==($answer[$i]==='1')) return false;
+    $answerLength = strlen($answer);
+    for($i=0;$i<$answerLength;$i++) if(($cells[$i]==='1')!==($answer[$i]==='1')) return false;
     return true;
 }
 function mutateNonogram(PDO $db,array $user,string $action,array $body): array

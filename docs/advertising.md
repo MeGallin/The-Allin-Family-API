@@ -1,8 +1,10 @@
 # Feature advertising
 
-## Automatic local generation and live rotation
+Production advertising was verified on 18 November 2026. Use the canonical [production operations runbook](advertising-production.md) for release scope, private runner/source synchronisation, environment activation, cron, verification and safe recovery. Earlier dated local-only statements describe their original development scope. Production now uses daily 12:00 Europe/London with a 300-second preparation lead. The next configured run after verification was 19 November at noon, not yet observed.
 
-The human now authorises local ongoing generation and **live** Home publication changes; this supersedes the earlier frozen-publication page policy. There is still one cadence, one current and one candidate, not an archive or separate display-frequency subsystem. Existing Gary Administration controls interval/daily timing, preparation lead, enabled services/weights, allowed layouts, manual approval and budgets. The initial requested cadence is3minutes with all15 implemented services/all3 layouts; parent configures/resumes it only after local verification. Manual approval must be off for automatic promotion, and valid nonzero currency/call/text-token/image caps are required. Disabling or pausing still stops paid work.
+## Automatic generation and live rotation
+
+Automatic generation and **live** Home publication changes supersede the earlier frozen-publication page policy. There is still one cadence, one current and one candidate, not an archive or separate display-frequency subsystem. Existing Gary Administration controls interval/daily timing, preparation lead, enabled services/weights, allowed layouts, manual approval and budgets. The initial local verification used a three-minute cadence with all 15 implemented services/all three layouts. Current production uses the daily schedule recorded above. Manual approval must be off for automatic promotion, and valid nonzero currency/call/text-token/image caps are required. Disabling or pausing still stops paid work.
 
 Feature selection uses bounded durable smooth weighted round-robin credits, rather than random chance. Equal weights cover all eligible services evenly; positive weights influence frequency. Immediate repeat is avoided when another feature is available, so an otherwise dominant >50% share is capped at the feasible half-share. Disabled/expired services do not participate. The metadata contains numeric feature credits only, never old copy/images. Adding it preserves current content, usage, config revision and pause controls. Each job cycles to the next administrator-allowed layout from the current composition; the LLM still invents its hook, creative idea and artwork for that chosen layout. A single allowed layout remains valid.
 
@@ -18,7 +20,7 @@ C:/xampp/php/php.exe bin/advertising-worker.php stop
 
 It requires APP_ENVlocal and exact Node loopback127.0.0.2:8000, checks normal due work every5seconds, holds a private singleton worker.lock and writes bounded PID/heartbeat/outcome metadata with no keys or bodies. Status reports whether the lock is held, rather than trusting a reused PID. Stop requests are owner-token bound and take effect between sequential jobs; an active bounded generation may finish before clean exit. The worker itself introduces no concurrent fire-and-forget jobs, task installation, provider fake flag or usage reset. The optional separate Task Scheduler supervisor described below keeps this foreground worker and its dependencies alive outside a Codex command session. Existing PHP8000, narrow callback8001 and Node listener are preserved. Parent owns actual worker launch/configuration/restarts. For an immediate paid-work stop use admin Pause; worker stop lets current work finish safely. A forced process exit leaves normal durable lease/reservation recovery in force.
 
-GET `/advertising` includes monotonically increasing `version` with authoritative current paired ID. The client polls only while visible (and on focus), follows new publication rather than freezing forever, and stages/decode-loads new artwork before swapping copy+image together. Auth changes, disable, invalid references and expiry still suppress old content; stale/out-of-order responses are ignored. No browser retrieval generates. Retired Blob URLs are released after a safe swap/auth cleanup. If a missed image has already been removed, the client refetches latest safely instead of mixing artwork/copy. Production cron/hosting remains a separate unauthorised release matter; this task starts local work only.
+GET `/advertising` includes monotonically increasing `version` with authoritative current paired ID. The client polls only while visible (and on focus), follows new publication rather than freezing forever, and stages/decode-loads new artwork before swapping copy+image together. Auth changes, disable, invalid references and expiry still suppress old content; stale/out-of-order responses are ignored. No browser retrieval generates. Retired Blob URLs are released after a safe swap/auth cleanup. If a missed image has already been removed, the client refetches latest safely instead of mixing artwork/copy. The local worker remains development-only; production uses the separately installed existing-host cron described in the [production runbook](advertising-production.md).
 
 Synthetic checks: `php tests/advertising-rotation-unit.php` covers15-feature fair coverage, weights, eligibility, layout cycle, publication under exhausted next budget, additive metadata and complete-cycle budget refusal. `node --test tests/advertising-worker.test.mjs` starts/stops only a disabled disposable local worker and verifies singleton/status/guards, with no provider request.
 
@@ -119,34 +121,8 @@ npx tsc --noEmit
 
 `tests/advertising-local-preview.php` is retired. All former modes now fail before loading configuration or state; use Gary's normal advertising admin and worker. Earlier visual QA reports describe historical fixture runs, not current instructions. Automated coverage uses disposable synthetic state only. Test directories remain denied by routing/.htaccess and excluded from runtime packaging; no fake provider/browser API switch is shipped.
 
-## Deployment prerequisites (not performed)
+## Production deployment and ongoing releases
 
-Separately authorise reviewed PHP/client/Node releases. Configure matching signing secrets, approved fixed URLs, production private directory and Node provider key through host environment. Never upload local `.env` or private state. Render remains Node24/Free/Frankfurt with auto-deploy off. No production schema migration is required. The following cron installation is a **separate future approval**, not performed by local supervision or a normal API upload.
+The 18 November 2026 production installation and live advertising check are complete. The [canonical production runbook](advertising-production.md) records deployed paths, matching HTTP/private runner sources, environment matrix, exact cron, signed connection and provider-key checks, observed publication and future schedule limits. Complete its release-scope checklist before packaging or handing a user an upload. Identify HTTP API, private runner, environment, callback, Render and any schema changes explicitly. Uploading the normal HTTP package alone does not complete that work.
 
-### Separate private cron runner
-
-The approved API/full-stack package copies `src/` and HTTP entrypoints; it deliberately excludes `bin/`. Uploading that package does not install a cron command. Do not copy a tick script alone or upload all local Windows tooling. An explicitly approved existing-host installation must preserve this relative tree outside `public_html` (example names only):
-
-```text
-/home/ACCOUNT/private/allin-advertising-runner/
-  bin/advertising-tick.php
-  src/bootstrap.php
-  src/advertising.php
-  src/advertising/*.php    # complete advertising module set from the same API release
-  .env                    # optional host-created private settings, never the local file
-/home/ACCOUNT/private/allin-advertising-state/   # existing shared durable state/assets
-```
-
-The tick requires `../src/bootstrap.php` and `../src/advertising.php` relative to its `bin/` directory, and loads `.env` from that runner root. The loader requires every advertising module; keep all of them byte-matched to the approved deployed HTTP API release. Install/update this private source set alongside each API release under its separate approval, verify file hashes/release identity, and prevent public/private source drift. This does not change the single local deployment-package destination or authorise an upload.
-
-Cron often lacks the web server's environment. Configure host-side environment injection or create the private runner `.env` with the **same effective production advertising settings as HTTP**: `APP_ENV=production`, exact approved Render `ADVERTISING_NODE_URL`, matching environment-only signing secret, and the **same canonical `ADVERTISING_DIRECTORY`**. Environment variables override file values in this loader; compare effective configuration privately without printing secrets. Never leave the CLI on local defaults or point it at a second empty store. State/assets stay in their existing private sibling directory, not inside the runner or web root; both HTTP and cron users need appropriate access to the same stable lock/state/assets. The private runner needs no OpenAI key or remote DB connection; provider credentials stay on Node. No keys belong in cron arguments, logs or upload payloads.
-
-Before scheduling, verify supported PHP, required HTTPS/network support, private permissions, canonical shared-store identity, source hashes and hosting execution limits covering the configured workflow deadline. Keep advertising paused through Gary's production admin for a separately approved one-shot CLI verification: the tick should report `started:false`, with no provider call and the same admin current/config/usage visible. Confirm authenticated engine status separately; credential presence is not provider entitlement. Only after explicit spend/enable approval unpause and verify a real due cycle, actual publication and Home rendering. Do not run a first tick against an enabled overdue configuration as a harmless check.
-
-Example cron after that approved installation and verification (host must supply its actual PHP binary/path):
-
-```cron
-* * * * * /path/to/php /home/ACCOUNT/private/allin-advertising-runner/bin/advertising-tick.php
-```
-
-Preserve the existing backup job; use no paid Render cron or Windows supervisor on production. Stable leases serialize overlapping ticks, but confirm host timeouts/outbound limits and cron output handling. Keep output limited to existing metadata/errors, with private bounded retention; define private-state backup/retention policy separately. Cron deployment, configuration, production enablement/spend and scheduled/live verification remain distinct approval gates.
+The private runner is not included in the API/full-stack package because `bin/` is excluded. Keep all 14 required runner PHP files synchronised with approved API source and its 13 HTTP counterparts. Preserve private state, credentials, usage and the existing backup job. Future changes still require their applicable user-authorised release scope. No database migration was needed for this advertising release.

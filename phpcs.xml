@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<ruleset name="Allin static checks">
+  <description>Token-based correctness and safety checks across all authored PHP. Formatting is checked separately.</description>
+  <file>index.php</file><file>router.php</file><file>src</file><file>bin</file><file>tests</file>
+  <arg name="extensions" value="php"/>
+  <rule ref="Generic.Classes.DuplicateClassName"/>
+  <rule ref="Generic.CodeAnalysis.EmptyPHPStatement"/>
+  <rule ref="Generic.CodeAnalysis.ForLoopWithTestFunctionCall"/>
+  <rule ref="Generic.CodeAnalysis.JumbledIncrementer"/>
+  <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
+  <rule ref="Generic.CodeAnalysis.UnnecessaryFinalModifier"/>
+  <rule ref="Generic.CodeAnalysis.UselessOverridingMethod"/>
+  <rule ref="Generic.PHP.BacktickOperator"/>
+  <rule ref="Generic.PHP.DeprecatedFunctions"/>
+  <rule ref="Generic.PHP.DiscourageGoto"/>
+  <rule ref="Generic.PHP.DisallowRequestSuperglobal"/>
+  <rule ref="Generic.VersionControl.GitMergeConflict"/>
+</ruleset>

@@ -186,7 +186,11 @@ try {
     $pipes = [];
     $worker = proc_open([PHP_BINARY, $workerPath, $workerOptions], [0 => ['pipe', 'r'], 1 => ['file', $context['root'] . '/worker.log', 'a'], 2 => ['file', $context['root'] . '/worker.log', 'a']], $pipes, $api, null, ['bypass_shell' => true]);
     try {
-        for ($attempt = 0; $attempt < 100 && !is_file($context['root'] . '/worker-ready'); $attempt++) usleep(10000);
+        $attempt = 0;
+        while ($attempt < 100 && !is_file($context['root'] . '/worker-ready')) {
+            usleep(10000);
+            $attempt++;
+        }
         check(is_file($context['root'] . '/worker-ready'), 'In-flight worker acquired the real API lease');
         $state = lockedApply($context, $options);
         check($state['before']['entries']['rows'] === 3 && $state['existingDataPreserved'], 'Backup waits for in-flight write and includes its final saved data');

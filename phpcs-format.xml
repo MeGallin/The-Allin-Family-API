@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ruleset name="Allin changed PHP formatting">
+  <description>PSR12 on the complete PHP files changed for the snapshot and expiry repairs. Existing unrelated PHP formatting debt is not suppressed or reformatted.</description>
+  <file>src/snapshot-response.php</file>
+  <file>src/advertising/workflow.php</file>
+  <file>src/advertising/budget.php</file>
+  <file>src/advertising/publication.php</file>
+  <file>tests/support/snapshot-writer.php</file>
+  <file>tests/advertising-expiry-unit.php</file>
+  <rule ref="PSR12"/>
+  <rule ref="PSR1.Files.SideEffects">
+    <!-- This standalone CLI test defines fixture helpers and then executes them.
+         Reusable application modules keep the standard separation requirement. -->
+    <exclude-pattern>*/tests/advertising-expiry-unit.php</exclude-pattern>
+  </rule>
+</ruleset>

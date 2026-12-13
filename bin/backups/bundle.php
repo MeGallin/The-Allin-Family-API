@@ -118,9 +118,11 @@ function backupOpen(string $archive, string $keyFile, string $privatePem, string
             $target = $destination . '/' . $path;
             releaseAssert(is_file($target) && !is_link($target), 'Missing or unsafe recovered file.');
             // Secure any nested photo folders created by libzip.
-            for ($folder = dirname($target); releaseWithin($folder, $destination); $folder = dirname($folder)) {
+            $folder = dirname($target);
+            while (releaseWithin($folder, $destination)) {
                 familyReleasePrivateDirectory($folder);
                 if ($folder === $destination) break;
+                $folder = dirname($folder);
             }
             releaseAssert(chmod($target, 0600), 'Cannot protect recovered snapshot.');
             releaseAssert(hash_equals($hash, hash_file('sha256', $target)), 'Recovered snapshot hash mismatch.');
