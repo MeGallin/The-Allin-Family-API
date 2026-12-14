@@ -31,6 +31,7 @@ function loadConfiguration(string $path): array
         'ADVERTISING_DIRECTORY' => '',
         'ADVERTISING_NODE_URL' => 'http://127.0.0.2:8000',
         'ADVERTISING_SIGNING_SECRET' => '',
+        'FUEL_FINDER_SNAPSHOT_FILE' => '',
     ];
 
     foreach ($defaults as $key => $default) {

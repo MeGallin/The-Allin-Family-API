@@ -27,6 +27,9 @@ require __DIR__ . '/src/food-alerts.php';
 require __DIR__ . '/src/weather-warnings.php';
 require __DIR__ . '/src/travel.php';
 require __DIR__ . '/src/widgets.php';
+require __DIR__ . '/src/fuel-widget.php';
+require __DIR__ . '/src/fuel-snapshot.php';
+require __DIR__ . '/src/fuel-prices.php';
 require __DIR__ . '/src/where-is-it.php';
 require __DIR__ . '/src/widget-decisions.php';
 require __DIR__ . '/src/sudoku-puzzles.php';
@@ -68,6 +71,7 @@ $routes = [
     '/admin/advertising/export' => ['GET'], '/admin/advertising/status' => ['GET'],
     '/version' => ['GET'],
     '/home-recap' => ['GET'], '/home-recap/review' => ['POST'],
+    '/fuel-prices' => ['POST'],
  '/household-jobs'=>['GET'], '/household-jobs/add'=>['POST'], '/household-jobs/edit'=>['POST'],
  '/household-jobs/claim'=>['POST'], '/household-jobs/assign'=>['POST'], '/household-jobs/complete'=>['POST'],
  '/household-jobs/reopen'=>['POST'], '/household-jobs/remove'=>['POST'], '/household-jobs/reorder'=>['POST'],
@@ -261,6 +265,43 @@ if ($path === '/week-context/towns') {
 if ($path === '/home-recap' || $path === '/home-recap/review') {
     $user = requireFamilyUser($db);
     jsonResponse($path === '/home-recap' ? homeRecapSnapshot($db, $user) : reviewHomeRecap($db, $user, requestJson()));
+    exit;
+}
+if ($path === '/fuel-prices') {
+    $user = requireFamilyUser($db);
+    try {
+        if (str_contains($_SERVER['REQUEST_URI'] ?? '', '?')) {
+            throw new HttpError(400, 'Send the postcode in the request body.', 'validation_error');
+        }
+        $body = fuelSearchInput(requestJson(1024));
+        $now = time();
+        $rate = $_SESSION['fuel_search_rate'] ?? ['start' => $now, 'count' => 0];
+        if ($now - $rate['start'] >= 60) {
+            $rate = ['start' => $now, 'count' => 0];
+        }
+        if ($rate['count'] >= 10) {
+            $retry = max(1, 60 - ($now - $rate['start']));
+            throw new HttpError(429, 'Please wait a moment before another search.', 'rate_limited');
+        }
+        $rate['count']++;
+        $_SESSION['fuel_search_rate'] = $rate;
+        session_write_close();
+        if (isset($body['useWeatherTown'])) {
+            requireFuelPricesInstallation($db, $user);
+            $preferences = weekPreferenceRecord($db, $user);
+            jsonResponse(fuelPricesForTown($configuration, $body, $preferences['town']));
+        } else {
+            jsonResponse(fuelPricesSearch($configuration, $body));
+        }
+    } catch (HttpError $error) {
+        $result = ['error' => $error->getMessage(), 'code' => $error->errorCode];
+        if (in_array($error->status, [429, 503], true)) {
+            $retry = $retry ?? ($error->errorCode === 'fuel_warming_up' ? 10 : 60);
+            header('Retry-After: ' . $retry);
+            $result['retryAfterSeconds'] = $retry;
+        }
+        jsonResponse($result, $error->status);
+    }
     exit;
 }
 

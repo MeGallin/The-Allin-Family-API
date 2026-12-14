@@ -11,7 +11,7 @@
   "projectRules": [
     {
       "source": "docs/backend/README.md",
-      "summary": "Workspace AGENTS and Cody brief govern: preserve private data and existing edits, no tests without task authority, no release/migration/hosting/provider calls. This local process adoption has no runtime behaviour changes."
+      "summary": "Workspace AGENTS/Cody govern Fuel Prices direct government integration in existing PHP. Local synthetic tests only; no secrets/provider calls/real-family writes/production/commit/release. Preserve existing edits; importer separately owned."
     }
   ],
   "officialGuidance": [
@@ -39,36 +39,20 @@
       {
         "id": "transport",
         "responsibility": "HTTP bootstrap, route/method dispatch and per-route input/response mapping",
-        "paths": [
-          "index.php",
-          "router.php"
-        ],
-        "importsFrom": [
-          "domain",
-          "shared",
-          "identity"
-        ]
+        "paths": ["index.php", "router.php"],
+        "importsFrom": ["domain", "shared", "identity"]
       },
       {
         "id": "domain",
         "responsibility": "Feature operations own validation, authorization, transitions, SQL and projection at cohesive feature boundaries",
-        "paths": [
-          "src"
-        ],
-        "importsFrom": [
-          "shared",
-          "identity"
-        ]
+        "paths": ["src"],
+        "importsFrom": ["shared", "identity"]
       },
       {
         "id": "identity",
         "responsibility": "Session/password/CSRF and trusted user identity checks",
-        "paths": [
-          "src/auth.php"
-        ],
-        "importsFrom": [
-          "shared"
-        ]
+        "paths": ["src/auth.php"],
+        "importsFrom": ["shared"]
       },
       {
         "id": "shared",
@@ -83,23 +67,13 @@
       {
         "id": "operations",
         "responsibility": "CLI accounts, migration, backup and advertising workers; isolated from HTTP entrypoint",
-        "paths": [
-          "bin",
-          "migrations"
-        ],
-        "importsFrom": [
-          "domain",
-          "identity",
-          "shared"
-        ]
+        "paths": ["bin", "migrations"],
+        "importsFrom": ["domain", "identity", "shared"]
       },
       {
         "id": "verification",
         "responsibility": "Synthetic fixture runners and nonexecuting syntax/gate tooling",
-        "paths": [
-          "tests",
-          "scripts"
-        ],
+        "paths": ["tests", "scripts"],
         "importsFrom": []
       }
     ],
@@ -115,9 +89,9 @@
     "business": "src feature modules own transitions and version/request-key guards; advertising submodules separate durable store, scheduling, budgets, grants and publication.",
     "persistence": "src/database.php creates PDO with native prepared statements and UTC; feature SQL and migrations own constraints/transactions; advertising and feed caches use private scoped filesystem state.",
     "async": "PHP request paths are synchronous; cURL/provider calls have bounded timeouts; scheduled advertising workers use durable claims/unknown-outcome recovery. CLI workers and request leases own cleanup.",
-    "configuration": "src/bootstrap.php merges documented defaults, environment and private .env. .env.example is the only environment input admitted to the gate; actual credentials/state are excluded.",
+    "configuration": "src/bootstrap.php merges documented defaults, environment and private .env. .env.example is the only environment input admitted to the gate; actual credentials/state are excluded. Fuel web requests read only FUEL_FINDER_SNAPSHOT_FILE; CLI importer alone loads OAuth credentials. Snapshot outside webroot and atomic file publication; no searches retain postcode.",
     "lifecycle": "PHP request shutdown, scoped PDO/file locks and worker cleanup define resource lifetimes. bin and PowerShell launchers are operational inputs. Native parser command checks PHP/JS without executing runtime code.",
-    "api": "index.php and src feature request/response projections are authoritative executable contracts; README and tests document concrete transport outcomes. No OpenAPI generator exists."
+    "api": "index.php and src feature request/response projections are authoritative executable contracts; README and tests document concrete transport outcomes. No OpenAPI generator exists. POST /fuel-prices accepts authenticated CSRF JSON postcode/fuel with optional radiusMiles, or useWeatherTown with required radiusMiles and fuel. Weather town uses the viewer's own Week Ahead preference and active visible private Fuel Prices installation. Search returns the legacy ten cheapest, radius rows, or independent radius minima by grade for Home. All modes share flat errors and session backoff."
   },
   "rules": [
     {
@@ -192,9 +166,7 @@
         "scripts/backend-tools.json",
         "phpcs.xml"
       ],
-      "coversRules": [
-        "B08"
-      ],
+      "coversRules": ["B08"],
       "capabilities": []
     },
     {
@@ -207,9 +179,7 @@
         "scripts/backend-tools.json",
         "phpcs-format.xml"
       ],
-      "coversRules": [
-        "B11"
-      ],
+      "coversRules": ["B11"],
       "capabilities": []
     },
     {
@@ -217,12 +187,8 @@
       "category": "build",
       "command": "node scripts/check-syntax.cjs",
       "purpose": "Native PHP -l and Node --check on all PHP/JS source/tests/tools without loading application modules; no package/build/version mutation.",
-      "configuration": [
-        "scripts/check-syntax.cjs"
-      ],
-      "coversRules": [
-        "B08"
-      ],
+      "configuration": ["scripts/check-syntax.cjs"],
+      "coversRules": ["B08"],
       "capabilities": [],
       "executorTaskId": "/root/cody_api_readiness"
     },
@@ -236,14 +202,7 @@
         "tests/support/environment.mjs",
         "tests/support/regression-fixture.php"
       ],
-      "coversRules": [
-        "B02",
-        "B03",
-        "B05",
-        "B06",
-        "B09",
-        "B10"
-      ],
+      "coversRules": ["B02", "B03", "B05", "B06", "B09", "B10"],
       "capabilities": [],
       "executorTaskId": "/root"
     },
@@ -257,14 +216,7 @@
         "tests/support/snapshot-writer.php",
         "tests/support/environment.mjs"
       ],
-      "coversRules": [
-        "B02",
-        "B03",
-        "B05",
-        "B06",
-        "B09",
-        "B10"
-      ],
+      "coversRules": ["B02", "B03", "B05", "B06", "B09", "B10"],
       "capabilities": [],
       "executorTaskId": "/root/cody_api_readiness"
     },
@@ -273,28 +225,50 @@
       "category": "test",
       "command": "C:/xampp/php/php.exe tests/advertising-expiry-unit.php",
       "purpose": "Synthetic file-store controlled-clock tests; no database or provider requests.",
+      "configuration": ["tests/advertising-expiry-unit.php"],
+      "coversRules": ["B04", "B05", "B06", "B07", "B10"],
+      "capabilities": [],
+      "executorTaskId": "/root/cody_api_expiry"
+    },
+    {
+      "id": "fuel-api-tests",
+      "category": "test",
+      "command": "node --test tests/fuel-prices.test.mjs",
+      "purpose": "Synthetic local HTTP postcode/radius/search/install validation, fallback statuses, backoff, private installation gating, Weather town states and independent owner installation writes at the widget limit in a token-owned disposable DB.",
       "configuration": [
-        "tests/advertising-expiry-unit.php"
+        "tests/support/environment.mjs",
+        "tests/fuel-prices.test.mjs",
+        "tests/support/fuel-install-race.php"
       ],
-      "coversRules": [
-        "B04",
-        "B05",
-        "B06",
-        "B07",
-        "B10"
-      ],
+      "coversRules": ["B02", "B03", "B05", "B06", "B07", "B09", "B10"],
+      "capabilities": [],
+      "executorTaskId": "/root/cody_api_readiness"
+    },
+    {
+      "id": "fuel-search-tests",
+      "category": "test",
+      "command": "C:/xampp/php/php.exe tests/fuel-prices-unit.php",
+      "purpose": "Injected geocoder/clock snapshot checks for radius validation, both grades, sorting, legacy projection and cap, Weather town projection and snapshot expiry, empty results, errors and expiry during geocoding. No network/DB.",
+      "configuration": ["tests/fuel-prices-unit.php"],
+      "coversRules": ["B02", "B06", "B07", "B09", "B10"],
+      "capabilities": [],
+      "executorTaskId": "/root/cody_api_readiness"
+    },
+    {
+      "id": "fuel-import-tests",
+      "category": "test",
+      "command": "C:/xampp/php/php.exe tests/fuel-import-unit.php",
+      "purpose": "Synthetic OAuth/paged-feed/merge/freshness/atomic publication/locking/backoff/restart checks; no providers.",
+      "configuration": ["tests/fuel-import-unit.php"],
+      "coversRules": ["B02", "B05", "B06", "B07", "B10"],
       "capabilities": [],
       "executorTaskId": "/root/cody_api_expiry"
     }
   ],
   "tests": {
     "applicable": true,
-    "reason": "Authorized API-01/02 runtime fixes require negative permissions, true commit-order regression and synthetic expiry/settlement examples.",
-    "commandIds": [
-      "regression",
-      "snapshot-tests",
-      "expiry-tests"
-    ]
+    "reason": "Fuel Prices requires authenticated CSRF body search, strict private snapshot/geocoder boundaries, install ownership/replay and synthetic upstream freshness/error cases.",
+    "commandIds": ["fuel-api-tests", "fuel-search-tests", "fuel-import-tests"]
   },
   "candidate": {
     "roots": [
@@ -351,30 +325,28 @@
   "backend": {
     "changeType": "behavior",
     "changeFiles": [
-      "scripts/check-syntax.cjs",
-      "scripts/backend-standards-preflight.cjs",
-      "scripts/engineering-standards-core.cjs",
+      "index.php",
+      "src/bootstrap.php",
+      "src/widgets.php",
       "docs/backend/architecture.json",
-      "scripts/php-quality.cjs",
-      "scripts/backend-tools.json",
-      "phpcs.xml",
+      "src/fuel-snapshot.php",
+      "src/fuel-prices.php",
+      "src/fuel-widget.php",
+      "src/fuel-finder-import.php",
+      "bin/fuel-finder-refresh.php",
+      "tests/fuel-prices-unit.php",
+      "tests/fuel-prices.test.mjs",
+      "tests/fuel-import-unit.php",
+      "tests/support/environment.mjs",
+      ".env.example",
       "phpcs-format.xml",
-      "src/snapshot-response.php",
-      "tests/snapshot-response.test.mjs",
-      "tests/support/snapshot-writer.php",
-      "src/nonograms.php",
-      "bin/backups/bundle.php",
-      "bin/release/common.php",
-      "tests/database-release.php",
-      "src/advertising/workflow.php",
-      "src/advertising/budget.php",
-      "tests/advertising-expiry-unit.php",
-      "src/advertising/publication.php"
+      "docs/fuel-prices.md",
+      "docs/fuel-finder-import.md"
     ],
     "behavior": {
       "api": true,
       "authentication": false,
-      "authorization": false,
+      "authorization": true,
       "persistence": true,
       "writes": true
     },
@@ -383,92 +355,68 @@
         "kind": "transport",
         "applicable": true,
         "reason": "Existing API transport responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "index.php",
-          "router.php"
-        ]
+        "paths": ["index.php", "router.php"]
       },
       {
         "kind": "validation",
         "applicable": true,
         "reason": "Existing API validation responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "src/bootstrap.php",
-          "src"
-        ]
+        "paths": ["src/bootstrap.php", "src"]
       },
       {
         "kind": "identity",
         "applicable": true,
         "reason": "Existing API identity responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "src/auth.php"
-        ]
+        "paths": ["src/auth.php"]
       },
       {
         "kind": "authorization",
         "applicable": true,
-        "reason": "Existing API authorization responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "src"
-        ]
+        "reason": "Fuel Prices Weather town searches require an active visible private installation owned by the authenticated viewer. Feature modules continue to govern other record-scoped policies.",
+        "paths": ["src", "src/fuel-widget.php"]
       },
       {
         "kind": "business",
         "applicable": true,
         "reason": "Existing API business responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "src"
-        ]
+        "paths": ["src"]
       },
       {
         "kind": "persistence",
         "applicable": true,
-        "reason": "Existing API persistence responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
+        "reason": "Existing API persistence responsibilities include the read-only Fuel Prices snapshot, owner-private widget entitlement and viewer's existing Week Ahead preference record.",
         "paths": [
           "src/database.php",
           "src/advertising/store.php",
-          "src/public-feeds.php"
+          "src/public-feeds.php",
+          "src/fuel-snapshot.php",
+          "src/fuel-widget.php",
+          "src/week-preferences.php"
         ]
       },
       {
         "kind": "migrations",
         "applicable": true,
         "reason": "Existing API migrations responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "migrations",
-          "bin/common.php",
-          "bin/migrate.php"
-        ]
+        "paths": ["migrations", "bin/common.php", "bin/migrate.php"]
       },
       {
         "kind": "queries",
         "applicable": true,
         "reason": "Existing API queries responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "src",
-          "bin"
-        ]
+        "paths": ["src", "bin"]
       },
       {
         "kind": "api-contract",
         "applicable": true,
         "reason": "Existing API api-contract responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          "index.php",
-          "README.md",
-          "tests"
-        ]
+        "paths": ["index.php", "README.md", "tests", "docs/fuel-prices.md"]
       },
       {
         "kind": "runtime-config",
         "applicable": true,
         "reason": "Existing API runtime-config responsibility is implemented in the listed source inputs; preserved during local tooling adoption.",
-        "paths": [
-          ".env.example",
-          ".htaccess",
-          "serve.ps1"
-        ]
+        "paths": [".env.example", ".htaccess", "serve.ps1"]
       },
       {
         "kind": "shared",
@@ -484,34 +432,24 @@
     "testScenarios": {
       "negative": [
         {
-          "id": "NEG-01",
-          "requirement": "Anonymous/private and wrong-owner HTTP operations reject, malformed/CSRF/origin inputs reject without writes.",
-          "commandId": "regression"
-        },
-        {
-          "id": "NEG-SNAPSHOT",
-          "requirement": "Anonymous cached-validator replay rejects with401 and owner-private projections remain isolated.",
-          "commandId": "snapshot-tests"
+          "id": "FUEL-NEG",
+          "requirement": "Anonymous/CSRF/unknown fields/bad postcode/fuel/radius and unsafe search inputs are rejected. An actor without their own active private installation cannot search by Weather town; disabling Weather returns fuel_town_unset. Invalid radius is rejected before search rate accounting.",
+          "commandId": "fuel-api-tests"
         }
       ],
       "concurrency": {
         "applicable": true,
-        "reason": "Snapshot tests exercise two independent database commits out of allocation order; advertising file-store operations hold its exclusive store lock, enforce current lease/fence and phase identity, preserve paid in-flight settlement, and make repeated denied-start recovery idempotent.",
+        "reason": "Read-only searches can repeat; no generation/import side effect. Installation owner lock serializes widget count/single-kind install; importer stable file lock and atomic rename isolate readers.",
         "cases": [
           {
-            "id": "CON-01",
-            "requirement": "Competing stale revisions return one success/one 409; stale delete cannot remove winner.",
-            "commandId": "regression"
+            "id": "FUEL-CON-INSTALL",
+            "requirement": "An exact replay and independent same-owner writes with distinct keys return one private Fuel Prices installation; the concurrent writers leave exactly thirty active widgets when starting at twenty-nine.",
+            "commandId": "fuel-api-tests"
           },
           {
-            "id": "CON-SNAPSHOT",
-            "requirement": "Lower ID writer stays uncommitted while higher ID commits, reader caches, lower commits, next conditional HTTPGET200 includes both; applies to Memories/Polls/Widgets/Notes.",
-            "commandId": "snapshot-tests"
-          },
-          {
-            "id": "CON-EXPIRY",
-            "requirement": "Repeated expiry denial/recovery cannot begin a paid phase or erase settled/reserved usage; already begun work settles exactly once under the owned store lock and current lease/fence.",
-            "commandId": "expiry-tests"
+            "id": "FUEL-CON-PUBLISH",
+            "requirement": "The importer excludes an overlapping writer, and failed or incomplete refreshes preserve the previous complete snapshot bytes.",
+            "commandId": "fuel-import-tests"
           }
         ]
       }

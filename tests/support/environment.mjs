@@ -21,7 +21,7 @@ const fixture = (mode, runId, suite) =>
       windowsHide: true,
     },
   );
-export async function startEnvironment({ suite = "regression" } = {}) {
+export async function startEnvironment({ suite = "regression", fuelSnapshotFile } = {}) {
   assert.ok(["regression", "sudoku", "daily-word", "focus-timer"].includes(suite));
   const runId = randomBytes(24).toString("hex");
   const directory =
@@ -73,6 +73,11 @@ export async function startEnvironment({ suite = "regression" } = {}) {
     const runtime = Object.fromEntries(
       Object.entries(config).filter(([key]) => !key.startsWith("TEST_")),
     );
+    // Only this explicit nonsecret path may vary; fixture DB identity remains immutable.
+    if (fuelSnapshotFile !== undefined) {
+      assert.equal(typeof fuelSnapshotFile, "string");
+      runtime.FUEL_FINDER_SNAPSHOT_FILE = fuelSnapshotFile;
+    }
     server = spawn(
       php,
       [

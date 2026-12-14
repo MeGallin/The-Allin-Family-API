@@ -106,11 +106,16 @@ function widgetsSnapshot(PDO $db, array $user): array
 
 function mutateWidget(PDO $db, array $user, string $operation, array $body): array
 {
+    if (($body['kind'] ?? null) === 'fuel-prices' && $operation === 'add') {
+        return mutateFuelInstallation($db, $user, $operation, $body);
+    }
     if (($body['kind'] ?? null) === 'where-is-it' && $operation === 'add') return mutateWhereInstallation($db,$user,$operation,$body);
     if ($operation !== 'add') {
         $kind = $db->prepare('SELECT kind FROM family_widgets WHERE id=?');
         $kind->execute([widgetIdentifier($body['id'] ?? null)]);
-        if ($kind->fetchColumn() === 'where-is-it') return mutateWhereInstallation($db,$user,$operation,$body);
+        $installedKind = $kind->fetchColumn();
+        if ($installedKind === 'where-is-it') return mutateWhereInstallation($db,$user,$operation,$body);
+        if ($installedKind === 'fuel-prices') return mutateFuelInstallation($db,$user,$operation,$body);
     }
     if (in_array($operation,['publish','respond','eaten'],true)) return mutateWidgetDecision($db,$user,$operation,$body);
     $draft = in_array($operation, ['add', 'edit'], true) ? widgetDraft($body) : null;

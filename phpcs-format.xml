@@ -7,6 +7,14 @@
   <file>src/advertising/publication.php</file>
   <file>tests/support/snapshot-writer.php</file>
   <file>tests/advertising-expiry-unit.php</file>
+  <file>src/fuel-snapshot.php</file>
+  <file>src/fuel-prices.php</file>
+  <file>src/fuel-widget.php</file>
+  <file>src/fuel-finder-import.php</file>
+  <file>bin/fuel-finder-refresh.php</file>
+  <file>tests/fuel-prices-unit.php</file>
+  <file>tests/fuel-import-unit.php</file>
+  <file>tests/support/fuel-install-race.php</file>
   <rule ref="PSR12"/>
   <rule ref="PSR1.Files.SideEffects">
     <!-- This standalone CLI test defines fixture helpers and then executes them.
